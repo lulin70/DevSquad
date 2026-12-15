@@ -171,6 +171,13 @@ class MultiAgentDispatcher(
         # ledger tickets (design: V4.9.0_W3_registration-gate_DESIGN.md,
         # D5/D7). Default off.
         enable_registration_gate: bool = False,
+        # V4.11.0 W1: autonomy ladder — progressive autonomy for the
+        # approval chain (design: V4.11.0_W1_autonomy-ladder_DESIGN.md,
+        # D11/D12). Default off → 4.10.0 behavior.
+        enable_autonomy: bool = False,
+        autonomy_fuse_enabled: bool = True,
+        autonomy_fuse_threshold: int = 3,
+        autonomy_machine_path: str | Path | None = None,
         **kwargs: Any,
     ) -> None:
         """Initialize the Multi-Agent Dispatcher with feature flags and components."""
@@ -196,6 +203,20 @@ class MultiAgentDispatcher(
         self.feature_gate_command_timeout_seconds = feature_gate_command_timeout_seconds
         # V4.9.0 P2-W3 (registration gate)
         self.enable_registration_gate = enable_registration_gate
+        # V4.11.0 W1 (autonomy ladder)
+        self.enable_autonomy = enable_autonomy
+        self._autonomy_ladder: Any = None
+        if enable_autonomy:
+            try:
+                from .autonomy_ladder import AutonomyLadder
+
+                self._autonomy_ladder = AutonomyLadder(
+                    machine_path=autonomy_machine_path,
+                    fuse_enabled=autonomy_fuse_enabled,
+                    fuse_threshold=autonomy_fuse_threshold,
+                )
+            except ImportError:  # pragma: no cover — broken install, degrade to off
+                self.enable_autonomy = False
         # Pre-init: avoid AttributeError before _init_module_fibers() runs.
         self._module_fiber_registry: Any = None
         self._coeffect_resolver: Any = None
@@ -433,6 +454,7 @@ class MultiAgentDispatcher(
             plugins_enabled=self.plugins_enabled,
             plugins_dropin_dir=self.plugins_dropin_dir,
             plugins_no_hot_reload=self.plugins_no_hot_reload,
+            autonomy_ladder=self._autonomy_ladder,
         )
         factory = ComponentFactory()
         components = factory.create_all(config)

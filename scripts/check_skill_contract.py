@@ -256,6 +256,17 @@ CONTRACT_CLAUSES: tuple[Clause, ...] = (
         ),
         "shipped in V4.7.0 W1",
     ),
+    Clause(
+        "autonomy.hard_floor_nondegradable",
+        (
+            "hard floor",
+            "HARD_FLOOR_ACTION_TYPES",
+            "allowlist_entry_rejected",
+            "HUMAN_GATE_ACTIONS",
+            "judgment, not a guarantee",
+        ),
+        "shipped in V4.11.0 W1",
+    ),
 )
 
 # R9 split: SKILL.md carries only what a caller must know before choosing a mode.

@@ -264,7 +264,9 @@ def test_approval_result_dataclass_fields_and_to_dict() -> None:
 
     # to_dict() must contain exactly the 3 required keys with correct values.
     d = res2.to_dict()
-    assert set(d.keys()) == {"approved", "reason", "timestamp"}, f"to_dict() keys mismatch: {set(d.keys())}"
+    # V4.11.0 W1 D2: escalate is a contract extension (ladder upgrade declared
+    # by the approver); None by default keeps V4.5.1 behavior.
+    assert set(d.keys()) == {"approved", "reason", "timestamp", "escalate"}, f"to_dict() keys mismatch: {set(d.keys())}"
     assert d["approved"] is False
     assert d["reason"] == "Denied by policy"
     assert d["timestamp"] == 99.0

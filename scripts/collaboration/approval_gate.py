@@ -74,11 +74,17 @@ class ApprovalResult:
         Human-readable explanation (especially for denials).
     timestamp:
         Unix timestamp when the decision was made.
+    escalate:
+        V4.11.0 W1 ladder upgrade declared by the approver (D2):
+        ``"session"`` (always allow, this session) / ``"persistent"``
+        (machine-face allowlist entry) / ``None`` (default — V4.5.1
+        behavior, backward compatible).
     """
 
     approved: bool
     reason: str = ""
     timestamp: float = field(default_factory=time.time)
+    escalate: str | None = None
 
     def to_dict(self) -> dict[str, Any]:
         """Serialize to a dictionary for report embedding."""
@@ -86,6 +92,7 @@ class ApprovalResult:
             "approved": self.approved,
             "reason": self.reason,
             "timestamp": self.timestamp,
+            "escalate": self.escalate,
         }
 
 
@@ -107,10 +114,20 @@ class ApprovalGate:
         When provided, every ``request_approval`` call delegates to this
         callback. When ``None`` (default), all requests are auto-approved
         (backward compatible with V4.5.0).
+    ladder:
+        V4.11.0 W1: optional :class:`~scripts.collaboration.autonomy_ladder.AutonomyLadder`.
+        When wired, approved results declaring ``escalate`` create session
+        rules / persistent allowlist entries, and denials feed the session
+        fuse (D2/D7). ``None`` keeps V4.10.0 behavior byte-identical.
     """
 
-    def __init__(self, approval_callback: ApprovalCallback | None = None) -> None:
+    def __init__(
+        self,
+        approval_callback: ApprovalCallback | None = None,
+        ladder: Any = None,
+    ) -> None:
         self._callback: ApprovalCallback | None = approval_callback
+        self._ladder: Any = ladder
         self._records: list[dict[str, Any]] = []
 
     # ------------------------------------------------------------------
@@ -143,6 +160,7 @@ class ApprovalGate:
                 approved=True,
                 reason="Auto-approved (no approval_callback configured)",
             )
+            provenance = "auto"
         else:
             try:
                 result = self._callback(request)
@@ -152,8 +170,18 @@ class ApprovalGate:
                     approved=False,
                     reason=f"Approval callback error: {exc}",
                 )
+            provenance = "user" if result.approved else "denied"
 
-        # Record the interaction for the dispatch report.
+        # V4.11.0 W1: fuse counting on denials (D7) + escalation hooks (D2).
+        escalation_applied: str | None = None
+        if self._ladder is not None:
+            if not result.approved:
+                reason_key = self._fuse_reason_key(request)
+                self._ladder.record_denial(reason_key)
+            elif result.approved and getattr(result, "escalate", None):
+                escalation_applied = self._apply_escalation(request, result)
+
+        # Record the interaction for the dispatch report (D8 provenance).
         self._records.append(
             {
                 "operation_type": request.operation_type,
@@ -162,10 +190,50 @@ class ApprovalGate:
                 "approved": result.approved,
                 "reason": result.reason,
                 "timestamp": result.timestamp,
+                "provenance": provenance,
+                "reviewer_reasoning": "human-confirmation" if provenance == "user" else "",
+                "escalate": escalation_applied,
             }
         )
 
         return result
+
+    def _fuse_reason_key(self, request: ApprovalRequest) -> str:
+        """Normalize a denial reason key (D7): operation type + first sensitive keyword."""
+        target = str(request.details.get("target", "")) if isinstance(request.details, dict) else ""
+        lowered = (target + " " + request.description).lower()
+        from scripts.collaboration.permission_guard import _SENSITIVE_KEYWORDS
+
+        for keyword in _SENSITIVE_KEYWORDS:
+            if keyword in lowered:
+                return f"{request.operation_type}:{keyword}"
+        return request.operation_type
+
+    def _apply_escalation(self, request: ApprovalRequest, result: ApprovalResult) -> str | None:
+        """Apply a declared escalation via the ladder; return the applied scope.
+
+        Fail-closed: without an explicit ``target``/``pattern`` in the
+        request details, no rule is created (no broad wildcard grants).
+        """
+        from scripts.collaboration.autonomy_ladder import escalation_pattern
+
+        pattern = escalation_pattern(request.details)
+        if pattern is None:
+            return None
+        scope = result.escalate
+        if scope == "session":
+            self._ladder.add_session_rule(
+                pattern, operation_type=request.operation_type, description=request.description
+            )
+            return "session"
+        if scope == "persistent":
+            self._ladder.grant(
+                action_type=request.operation_type,
+                pattern=pattern,
+                note=f"escalated from approval: {request.description}",
+            )
+            return "persistent"
+        return None
 
     def get_records(self) -> list[dict[str, Any]]:
         """Return all approval interactions recorded during this dispatch.
@@ -195,5 +263,12 @@ class ApprovalGate:
             lines.append(f"{i}. **{status}** — {rec['operation_type']}: {rec['description']}")
             if rec["reason"]:
                 lines.append(f"   - Reason: {rec['reason']}")
+            # V4.11.0 W1: approval provenance rendering (D8, anti-ghost visibility).
+            provenance = rec.get("provenance")
+            if provenance:
+                lines.append(f"   - Provenance: {provenance}")
+            escalate = rec.get("escalate")
+            if escalate:
+                lines.append(f"   - Escalated: {escalate}")
         lines.append("")
         return "\n".join(lines)

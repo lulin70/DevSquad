@@ -41,7 +41,10 @@ class DispatcherActivationMixin(DispatcherBase):
         except ImportError:
             return
 
-        gate = ApprovalGate(approval_callback=approval_callback)
+        # V4.11.0 W1: wire the autonomy ladder (session rules, fuse,
+        # persistent grants) when enabled at dispatcher level (D11).
+        ladder = getattr(self, "_autonomy_ladder", None)
+        gate = ApprovalGate(approval_callback=approval_callback, ladder=ladder)
         # Best-effort: simulate a "dispatch_complete" approval checkpoint.
         # In a real connector scenario, workers would call
         # gate.request_approval() before each external operation.

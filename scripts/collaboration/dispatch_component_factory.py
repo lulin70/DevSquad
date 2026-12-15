@@ -6,9 +6,10 @@ The factory creates and wires up core, optional, and utility components
 based on the provided configuration.
 """
 
+import contextlib
 import logging
 import os
-from dataclasses import dataclass
+from dataclasses import dataclass, field
 from pathlib import Path
 from typing import Any
 
@@ -58,6 +59,8 @@ class ComponentConfig:
     plugins_enabled: bool = False
     plugins_dropin_dir: Any = None  # str | Path | None
     plugins_no_hot_reload: bool = False
+    # V4.11.0 W1: autonomy ladder instance (None = off)
+    autonomy_ladder: Any = field(default=None, repr=False)
 
 
 class ComponentFactory:
@@ -141,6 +144,11 @@ class ComponentFactory:
         components["permission_guard"] = (
             PermissionGuard(current_level=config.permission_level) if config.enable_permission else None
         )
+        # V4.11.0 W1: inject autonomy-ladder effective patterns into the
+        # guard whitelist (D11). Best-effort: ladder may be absent (off).
+        if components["permission_guard"] is not None and config.autonomy_ladder is not None:
+            with contextlib.suppress(Exception):
+                config.autonomy_ladder.inject_into_guard(components["permission_guard"])
 
         components["warmup_manager"] = self._init_warmup_manager(config)
         components["memory_bridge"] = (

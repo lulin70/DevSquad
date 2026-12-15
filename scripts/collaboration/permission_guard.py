@@ -201,6 +201,10 @@ class AuditEntry:
     user_response: str | None = None
     session_id: str = field(default_factory=lambda: f"sess-{uuid.uuid4().hex[:8]}")
     timestamp: datetime = field(default_factory=datetime.now)
+    # V4.11.0 W1 approval provenance (D8): "auto" | "user" | "denied" | None.
+    provenance: str | None = None
+    # V4.11.0 W1 reviewer reasoning (D8): dims + matched rule for judgment paths.
+    reviewer_reasoning: str | None = None
 
     def to_dict(self) -> dict:
         """Serialize the audit entry to a dictionary.
@@ -218,6 +222,8 @@ class AuditEntry:
             "user_response": self.user_response,
             "session_id": self.session_id,
             "timestamp": self.timestamp.isoformat(),
+            "provenance": self.provenance,
+            "reviewer_reasoning": self.reviewer_reasoning,
         }
 
 
@@ -419,6 +425,9 @@ class PermissionGuard:
     # human confirmation, regardless of current PermissionLevel (except BYPASS).
     # These are "destructive" or "irreversible" operations where AI autonomy
     # poses unacceptable risk (cf. Replit AI delete-db incident).
+    # V4.11.0 W1 hard floor (D9): these types cannot be downgraded by any
+    # mode or by the autonomy ladder — allowlist entries carrying them are
+    # rejected at load time (autonomy_ladder.HARD_FLOOR_ACTION_TYPES).
     HUMAN_GATE_ACTIONS: set[ActionType] = {
         ActionType.FILE_DELETE,  # Deleting files is irreversible
         ActionType.PROCESS_SPAWN,  # Spawning processes can escape sandbox
@@ -864,10 +873,45 @@ class PermissionGuard:
             duration_ms=duration_ms,
             guard_level=self.current_level,
             session_id=self.session_id,
+            provenance=self._provenance_for(decision),
+            reviewer_reasoning=self._reviewer_reasoning(action, decision),
         )
         self._audit_log.append(entry)
         if len(self._audit_log) > 10000:
             self._audit_log = self._audit_log[-5000:]
+
+    # V4.11.0 W1 (D8): approval provenance mapping — decision outcome to
+    # provenance tri-state (auto-approved / user-approved / denied).
+    _PROVENANCE_MAP = {
+        DecisionOutcome.ALLOWED: "auto",
+        DecisionOutcome.PROMPT: "user",
+        DecisionOutcome.DENIED: "denied",
+        DecisionOutcome.ESCALATED: "auto",
+    }
+
+    def _provenance_for(self, decision: PermissionDecision) -> str | None:
+        """Map a decision outcome to its approval provenance (D8)."""
+        return self._PROVENANCE_MAP.get(decision.outcome)
+
+    def _reviewer_reasoning(self, action: ProposedAction, decision: PermissionDecision) -> str | None:
+        """Serialize reviewer reasoning for judgment paths (D8).
+
+        Only the DEFAULT/AUTO evaluation chain runs the reviewer (rule
+        match + risk scoring + auto_classify); PLAN/BYPASS short-circuits
+        have no reviewer, so reasoning stays ``None`` there.
+        """
+        if self.current_level not in (PermissionLevel.DEFAULT, PermissionLevel.AUTO):
+            return None
+        target_lower = (action.target or "").lower()
+        dims = {
+            "sens": round(self._dim_target_sensitivity(target_lower), 2),
+            "destr": round(self._dim_destructiveness(action), 2),
+            "scope": round(self._dim_scope(action.target or ""), 2),
+            "src": round(self._dim_source_trust(action.source_role_id), 2),
+            "ctx": round(self._dim_context_reasonable(action), 2),
+        }
+        rule_id = decision.matched_rule.rule_id if decision.matched_rule else None
+        return f"rule={rule_id} dims={dims} score={action.risk_score:.2f}"
 
     def add_rule(self, rule: PermissionRule) -> None:
         """

@@ -1,7 +1,4 @@
 {
-  "version": "v4.6.0-doc-governance",
-  "generated_at": "2026-11-08T11:40:35.323138+00:00",
-  "max_lines": 800,
   "files": {
     "__init__.py": 0,
     "api/__init__.py": 62,
@@ -232,7 +229,7 @@
     "collaboration/perf_baseline.py": 319,
     "collaboration/performance_fingerprint.py": 338,
     "collaboration/performance_monitor.py": 383,
-    "collaboration/permission_guard.py": 966,
+    "collaboration/permission_guard.py": 1006,
     "collaboration/plugins/__init__.py": 18,
     "collaboration/plugins/hot_loader.py": 428,
     "collaboration/ponytail_rule_injector.py": 237,
@@ -313,6 +310,7 @@
     "collaboration/yagni_checker.py": 431,
     "collect_baseline.py": 201,
     "collect_trae_traces.py": 335,
+    "dashboard.py": 30,
     "dashboard/__init__.py": 63,
     "dashboard/app.py": 93,
     "dashboard/auth_views.py": 91,
@@ -324,7 +322,6 @@
     "dashboard/metrics_views.py": 234,
     "dashboard/state.py": 21,
     "dashboard/v43_panels.py": 128,
-    "dashboard.py": 30,
     "diagnose_moka.py": 75,
     "generate_benchmark_report.py": 701,
     "generate_dogfooding_report.py": 261,
@@ -353,5 +350,8 @@
     "utils/__init__.py": 1,
     "utils/_find_missing_hints.py": 53,
     "verify_prometheus_e2e.py": 257
-  }
+  },
+  "generated_at": "2026-11-08T11:40:35.323138+00:00",
+  "max_lines": 800,
+  "version": "v4.6.0-doc-governance"
 }

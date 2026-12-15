@@ -664,6 +664,11 @@ Environment Variables (API keys are read from env vars only, never command line)
     # V4.9.0 P2-W1: devsquad defect CLI (cross-run defect ledger)
     register_defect_subparser(subparsers)
 
+    # V4.11.0 W1: devsquad autonomy CLI (allowlist visibility & revocation)
+    from scripts.cli_autonomy import register_autonomy_subparser  # noqa: E402
+
+    register_autonomy_subparser(subparsers)
+
     # V4.5.0 SessionResume CLI (PRD §10.1.2): `sessions` subcommand group
     p_sessions = subparsers.add_parser(
         "sessions", aliases=["sess"], help="List/show dispatch sessions (SessionResume V4.5.0)"
@@ -823,6 +828,9 @@ def _dispatch_args(parser: argparse.ArgumentParser, args: argparse.Namespace) ->
     if args.command == "defect":
         defect_func: Callable[[argparse.Namespace], int] | None = getattr(args, "func", None)
         return defect_func(args) if callable(defect_func) else 1
+    if args.command == "autonomy":
+        autonomy_func: Callable[[argparse.Namespace], int] | None = getattr(args, "func", None)
+        return autonomy_func(args) if callable(autonomy_func) else 1
     if args.command == "audit":
         # V4.10.0: the audit subparser sets func=cmd_audit but had no dispatch
         # branch, so `devsquad audit` printed help and never ran the handler.

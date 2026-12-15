@@ -12,6 +12,23 @@ This document records all significant changes to DevSquad.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased] - W1 in progress (will become 4.11.0 at release)
+
+### Added
+
+- **V4.11.0 W1 — Autonomy ladder (earned autonomy, absorbed from the upstream OpenWorker survey §3.1-§3.3)**: progressive approval chain for external operations — one-shot approval → session rule ("always allow, this session") → persistent allowlist. Design frozen at `docs/planning/V4.11.0_W1_autonomy-ladder_DESIGN.md` (D1-D14; the D3 carrier ruling was flipped by the user to the A+C dual-source scheme after a concurrency-race review).
+  - New module `scripts/collaboration/autonomy_ladder.py`: dual-source allowlist (hand-edited `.devsquad.yaml` `autonomy.allowlist` + machine-owned `.devsquad/autonomy_allowlist.json` with schema v1), merge with hand-wins-on-id-conflict (D14), CAS atomic writes (snapshot → mutate → compare → bounded retry, clean non-zero failure; machine-vs-human clobber eliminated by construction, residual microsecond TOCTOU window disclosed and covered by load-time diff auditing), hard-floor assertion (`file_delete`/`process_spawn`/`environment` entries rejected on both faces — D9), session fuse (consecutive same-reason denials downgrade L3-AUTO to L2-DEFAULT, recoverable via new session or `autonomy reset` — D7, mirrors the HostLLMBridge fuse pattern).
+  - Approval chain wiring: `ApprovalResult.escalate` field (D2, default `None` = V4.10.0 behavior), escalation is fail-closed (no explicit `target` in request details → no rule, no broad wildcards); approval provenance fields (`provenance: auto|user|denied` + `reviewer_reasoning`) added to `ApprovalGate` records, `PermissionGuard` audit entries, and Markdown rendering (D8). L3 reviewer semantics made explicit: deterministic five-dimension scoring serialized into audit; host-LLM reviewer deliberately not adopted (deterministic-layer contract, reproducibility).
+  - CLI: new `autonomy` subcommand group (`list`/`grant`/`revoke`/`reset`) with source attribution; `doctor` gains an `[AUTONOMY LADDER]` section (text) and an `autonomy_ladder` payload key (single JSON document).
+  - Dispatcher: `enable_autonomy` constructor/config flag (default off → 4.10.0 behavior); effective patterns injected into the `PermissionGuard` whitelist; the human gate (`HUMAN_GATE_ACTIONS`) still forces PROMPT under any allowlist hit (double insurance).
+  - Contract: `DETERMINISTIC_CONTRACT.md` clause C25 `autonomy.hard_floor_nondegradable` (Effective V4.11.0 W1).
+  - Tests: 50 unit tests (`tests/unit/test_autonomy_ladder.py`), 5 integration tests (dispatcher wiring), 4 CLI-subprocess e2e tests simulating the real user journey (grant → list → hard-floor refusal → revoke → visibility). Full regression: 10,616 passed / 39 skipped / 0 failed (baseline 10,558/38).
+
+### Changed
+
+- **Size baseline (conscious bump)**: `collaboration/permission_guard.py` 966 → 1006 LOC (D8 provenance/reasoning helpers); baseline refreshed in `docs/audits/dispatcher_size_baseline.json`, gate re-locked at the new value.
+- **Legacy test contract updated**: `tests/test_approval_gate.py::test_approval_result_dataclass_fields_and_to_dict` now expects the `escalate` key (D2 contract extension); `tests/unit/test_dispatcher_config.py` param/field count guards updated 52 → 56 (+4 autonomy fields, per the tests' own "if __init__ signature changed" instruction); contract clause C25 registered in `scripts/check_skill_contract.py` (25 clauses, `shipped in V4.11.0 W1`).
+
 ## [4.10.0] - 2026-11-27
 
 ### Fixed

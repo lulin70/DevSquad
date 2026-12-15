@@ -139,6 +139,14 @@ class DispatcherConfig:
     # (4.8.x behavior). Design: V4.9.0_W3_registration-gate_DESIGN.md (D5).
     enable_registration_gate: bool = False
 
+    # ── Group 14: Autonomy ladder (V4.11.0 W1) ───────────────────────────
+    # Progressive autonomy for the approval chain, default off
+    # (4.10.0 behavior). Design: V4.11.0_W1_autonomy-ladder_DESIGN.md.
+    enable_autonomy: bool = False
+    autonomy_fuse_enabled: bool = True
+    autonomy_fuse_threshold: int = 3
+    autonomy_machine_path: str | None = None
+
     # ── Conversion helpers ───────────────────────────────────────────────
 
     @classmethod

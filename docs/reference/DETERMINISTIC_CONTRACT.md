@@ -66,6 +66,7 @@ the same defect as a documented feature that never ran (PRD F4).
 | C22 | `lifecycle.phase_finding_producers` | Deterministic P1-P11 finding producers and gate output | shipped in V4.7.0 W1 |
 | C23 | `lifecycle.document_scan` | Deterministic read-only document scanning for explicitly supplied files; no SU/SFD | shipped in V4.7.0 W1 |
 | C24 | `lifecycle.remediation_proposal` | Approval-gated remediation proposals with explicit approval, verified patch application, and no auto-fix | shipped in V4.7.0 W1 |
+| C25 | `autonomy.hard_floor_nondegradable` | Autonomy ladder: human-gate action types are never grantable through any autonomy surface | shipped in V4.11.0 W1 |
 
 ---
 
@@ -478,6 +479,33 @@ attribution), `tests/integration/test_failure_class_propagation.py`
 (failure_class reaches JSON, Markdown, REST, and MCP), and
 `tests/e2e/test_failure_taxonomy_e2e.py` (the blocked journey through the real
 CLI subprocess: invalid credential → exit 2 + `environment_blocked` disclosure).
+
+---
+
+## 8d. Autonomy hard floor (V4.11.0 W1)
+
+### C25 `autonomy.hard_floor_nondegradable`
+
+**Rule.** The autonomy ladder (progressive approval: one-shot → session rule →
+persistent allowlist, dual-source per the V4.11.0 W1 design) can never grant the
+human-gate action types — `file_delete`, `process_spawn`, `environment`
+(`HARD_FLOOR_ACTION_TYPES`). Allowlist
+entries carrying them are rejected at load time on both faces (hand-edited
+`.devsquad.yaml` and the machine-owned `.devsquad/autonomy_allowlist.json`) with an
+audited `allowlist_entry_rejected` event, and the `PermissionGuard` human gate
+(`HUMAN_GATE_ACTIONS`) still forces PROMPT regardless of any allowlist match. The
+hard floor is not a default but a wall: no ladder rung, fuse state, or config edit
+downgrades it — the same wall semantics as C1 (`gate.secret_exclude_priority`).
+
+Honest positioning (upstream principle, absorbed from the OpenWorker survey): an
+L3 judgment is a judgment, not a guarantee — the hard floor and the audit chain are
+the actual safety net. Denials at the L3 chain feed a session fuse that downgrades
+L3 to L2 (recoverable), and every approval record carries an approval-provenance
+field (`auto` / `user` / `denied`) plus reviewer reasoning.
+
+**Proven by** the V4.11.0 W1 autonomy ladder test suite (hard-floor rejection at
+load and grant time, human-gate PROMPT under allowlist hit, fuse trip/reset,
+dual-source merge precedence, CAS conflict retry).
 
 ---
 

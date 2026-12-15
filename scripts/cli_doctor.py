@@ -366,16 +366,57 @@ def format_text(reports: list[ProviderReport]) -> str:
     return "\n".join(lines)
 
 
-def format_json(reports: list[ProviderReport], command_check: dict[str, Any] | None = None) -> str:
-    """Format reports (and optional command vocabulary check) as JSON."""
+def format_json(
+    reports: list[ProviderReport],
+    command_check: dict[str, Any] | None = None,
+    autonomy_snapshot: dict[str, Any] | None = None,
+) -> str:
+    """Format reports (and optional checks) as a single JSON document."""
     payload: dict[str, Any] = {"version": "V4.5.2", "reports": [r.to_dict() for r in reports]}
     if command_check is not None:
         payload["command_vocabulary"] = command_check
+    if autonomy_snapshot is not None:
+        payload["autonomy_ladder"] = autonomy_snapshot
     return json.dumps(
         payload,
         indent=2,
         ensure_ascii=False,
     )
+
+
+def format_autonomy_section(snapshot: dict[str, Any]) -> str:
+    """Render the autonomy ladder visibility section (V4.11.0 W1, D13)."""
+    lines: list[str] = []
+    lines.append("[AUTONOMY LADDER]")
+    fuse = snapshot.get("fuse", {})
+    fuse_state = (
+        f"TRIPPED (reason={fuse.get('reason_key')}, denials={fuse.get('consecutive_denials')})"
+        if fuse.get("tripped")
+        else "ok"
+    )
+    lines.append(f"  Fuse:       {fuse_state}")
+    lines.append(f"  Machine:    {snapshot.get('machine_path')}")
+    hand_path = snapshot.get("hand_path")
+    lines.append(f"  Hand face:  {hand_path if hand_path else '(none discovered)'}")
+    entries = snapshot.get("entries", [])
+    enabled = [e for e in entries if e.get("enabled")]
+    lines.append(f"  Entries:    {len(enabled)} enabled / {len(entries)} total")
+    for e in enabled:
+        lines.append(
+            f"    - {e.get('id')}  {e.get('action_type')}  {e.get('pattern')}  "
+            f"[{e.get('source')}/{e.get('granted_by')} @ {e.get('granted_at')}]"
+        )
+    session_rules = snapshot.get("session_rules", [])
+    if session_rules:
+        lines.append(f"  Session rules: {len(session_rules)}")
+        for rule in session_rules:
+            lines.append(f"    - {rule.get('pattern')}  ({rule.get('operation_type') or 'any op'})")
+    counters = snapshot.get("counters", {})
+    lines.append(
+        "  Counters:   "
+        + ", ".join(f"{k}={v}" for k, v in counters.items())
+    )
+    return "\n".join(lines)
 
 
 def cmd_doctor(args: Any) -> int:
@@ -396,13 +437,26 @@ def cmd_doctor(args: Any) -> int:
     reports = diagnose_all(timeout) if provider == "all" else [diagnose_provider(provider, timeout)]
     command_check = check_command_vocabulary(command_word) if command_word is not None else None
 
+    # V4.11.0 W1: autonomy ladder visibility (best-effort — absent config
+    # means an empty ladder, not an error).
+    autonomy_snapshot: dict[str, Any] | None = None
+    try:
+        from scripts.collaboration.autonomy_ladder import AutonomyLadder
+
+        autonomy_snapshot = AutonomyLadder().doctor_snapshot()
+    except Exception:
+        autonomy_snapshot = None
+
     if fmt == "json":
-        print(format_json(reports, command_check))
+        print(format_json(reports, command_check, autonomy_snapshot))
     else:
         print(format_text(reports))
         if command_check is not None:
             print()
             print(format_command_section(command_check))
+        if autonomy_snapshot is not None:
+            print()
+            print(format_autonomy_section(autonomy_snapshot))
 
     # Non-zero exit if any provider is configured but unreachable
     if any(r.configured and not r.reachable for r in reports):

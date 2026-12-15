@@ -323,6 +323,36 @@ class DefectLedgerConfig(BaseModel):
 
 
 # ---------------------------------------------------------------------------
+# Autonomy ladder config (V4.11.0 W1)
+# ---------------------------------------------------------------------------
+
+
+class AutonomyFuseConfig(BaseModel):
+    """V4.11.0 W1: session fuse settings (D7)."""
+
+    model_config = ConfigDict(extra="ignore")
+
+    enabled: bool = True
+    threshold: int = Field(default=3, ge=1)
+
+
+class AutonomyConfig(BaseModel):
+    """V4.11.0 W1: autonomy ladder hand-face config (D3/D12).
+
+    Mirrors the ``autonomy`` section of ``.devsquad.yaml`` (hand-edited
+    allowlist + fuse settings). The machine face
+    (``.devsquad/autonomy_allowlist.json``) is owned by
+    ``autonomy_ladder.AutonomyLadder`` and does not flow through here.
+    An absent section resolves to defaults → no hand-face entries.
+    """
+
+    model_config = ConfigDict(extra="ignore")
+
+    allowlist: list[dict[str, Any]] = Field(default_factory=list)
+    fuse: AutonomyFuseConfig = Field(default_factory=AutonomyFuseConfig)
+
+
+# ---------------------------------------------------------------------------
 # Top-level DevSquad config
 # ---------------------------------------------------------------------------
 
@@ -348,6 +378,9 @@ class DevSquadConfig(BaseModel):
 
     # V4.9.0 P2-W3: registration gate (absent section → disabled → 4.8.x behavior)
     defect_ledger: DefectLedgerConfig = Field(default_factory=DefectLedgerConfig)
+
+    # V4.11.0 W1: autonomy ladder hand face (absent section → empty → 4.10.0 behavior)
+    autonomy: AutonomyConfig = Field(default_factory=AutonomyConfig)
 
     # LLM Backend (flat keys)
     backend: str = "mock"
