@@ -412,10 +412,7 @@ def format_autonomy_section(snapshot: dict[str, Any]) -> str:
         for rule in session_rules:
             lines.append(f"    - {rule.get('pattern')}  ({rule.get('operation_type') or 'any op'})")
     counters = snapshot.get("counters", {})
-    lines.append(
-        "  Counters:   "
-        + ", ".join(f"{k}={v}" for k, v in counters.items())
-    )
+    lines.append("  Counters:   " + ", ".join(f"{k}={v}" for k, v in counters.items()))
     return "\n".join(lines)
 
 
