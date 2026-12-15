@@ -19,6 +19,7 @@ from scripts.collaboration.autonomy_ladder import (
     VALID_ACTION_TYPES,
     AutonomyLadder,
     AutonomyLadderError,
+    default_config_path,
 )
 
 
@@ -28,6 +29,13 @@ def _build_ladder(args: argparse.Namespace) -> AutonomyLadder:
         kwargs["machine_path"] = Path(args.machine_path)
     if getattr(args, "config_path", None):
         kwargs["config_path"] = Path(args.config_path)
+    else:
+        # Auto-discover the hand face (env → cwd → project root walk), so a
+        # user running `autonomy list` inside their project sees the same
+        # entries dispatch sees (UAT finding, release batch V4.11.0).
+        discovered = default_config_path()
+        if discovered is not None:
+            kwargs["config_path"] = discovered
     return AutonomyLadder(**kwargs)
 
 

@@ -199,6 +199,22 @@ def escalation_pattern(request_details: dict[str, Any]) -> str | None:
     return None
 
 
+def default_config_path() -> Path | None:
+    """Best-effort discovery of the hand-face ``.devsquad.yaml``.
+
+    Reuses ConfigManager discovery semantics (env var → cwd → project
+    root walk) so ``autonomy`` CLI commands and ``doctor`` see the same
+    hand face as dispatch. Lazy import avoids an import cycle; any
+    failure degrades to ``None`` (empty hand face, never a crash).
+    """
+    try:
+        from .config_manager import ConfigManager
+
+        return ConfigManager().config_path
+    except Exception:  # pragma: no cover — discovery must never break the ladder
+        return None
+
+
 # ---------------------------------------------------------------------------
 # AutonomyLadder
 # ---------------------------------------------------------------------------
@@ -636,6 +652,7 @@ __all__ = [
     "HARD_FLOOR_ACTION_TYPES",
     "MACHINE_SCHEMA_VERSION",
     "VALID_ACTION_TYPES",
+    "default_config_path",
     "escalation_pattern",
     "get_call_count",
 ]

@@ -237,6 +237,18 @@ def _build_dispatch_kwargs(args: argparse.Namespace) -> tuple[dict[str, Any] | N
     if dl_config.enabled:
         kwargs["enable_registration_gate"] = True
 
+    # V4.11.0 W1: autonomy ladder — config-driven (D12: no master switch;
+    # entries present on either face take effect, fuse sub-switch independent).
+    # Inert when no entries exist anywhere and no escalation happens, so the
+    # 4.10.0 zero-drift contract holds; hand-face entries load from the
+    # discovered .devsquad.yaml via autonomy_config_path.
+    _cm = ConfigManager()
+    au_config = _cm.config.autonomy
+    kwargs["enable_autonomy"] = True
+    kwargs["autonomy_config_path"] = _cm.config_path
+    kwargs["autonomy_fuse_enabled"] = au_config.fuse.enabled
+    kwargs["autonomy_fuse_threshold"] = au_config.fuse.threshold
+
     return kwargs, None
 
 

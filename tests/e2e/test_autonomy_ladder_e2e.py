@@ -81,3 +81,32 @@ def test_real_user_reset_fuse(machine: Path) -> None:
     result = _run("autonomy", "reset", machine=machine)
     assert result.returncode == 0
     assert "not tripped" in result.stdout
+
+
+def test_autonomy_list_auto_discovers_project_hand_face(tmp_path: Path) -> None:
+    """UAT finding (release batch): `autonomy list` without --config-path
+    must auto-discover the project .devsquad.yaml hand face, matching what
+    dispatch sees."""
+    (tmp_path / ".devsquad.yaml").write_text(
+        "autonomy:\n"
+        "  allowlist:\n"
+        "    - id: AL-UATHAND\n"
+        "      action_type: file_create\n"
+        "      pattern: 'reports/*.md'\n"
+        "      granted_by: hand-edit\n"
+        "      enabled: true\n"
+    )
+    result = subprocess.run(
+        [sys.executable, str(Path(__file__).resolve().parents[2] / "scripts" / "cli.py"), "autonomy", "list"],
+        capture_output=True,
+        text=True,
+        timeout=120,
+        cwd=tmp_path,
+    )
+    assert result.returncode == 0, result.stderr
+    snap = json.loads(result.stdout)
+    ids = [e["id"] for e in snap["entries"]]
+    assert "AL-UATHAND" in ids
+    assert snap["hand_path"] and "devsquad.yaml" in snap["hand_path"]
+    sources = {e["id"]: e["source"] for e in snap["entries"]}
+    assert sources["AL-UATHAND"] == "hand-edit"

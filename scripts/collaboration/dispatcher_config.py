@@ -146,6 +146,7 @@ class DispatcherConfig:
     autonomy_fuse_enabled: bool = True
     autonomy_fuse_threshold: int = 3
     autonomy_machine_path: str | None = None
+    autonomy_config_path: str | None = None
 
     # ── Conversion helpers ───────────────────────────────────────────────
 

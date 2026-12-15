@@ -435,12 +435,13 @@ def cmd_doctor(args: Any) -> int:
     command_check = check_command_vocabulary(command_word) if command_word is not None else None
 
     # V4.11.0 W1: autonomy ladder visibility (best-effort — absent config
-    # means an empty ladder, not an error).
+    # means an empty ladder, not an error). The hand face auto-discovers
+    # the project .devsquad.yaml so doctor matches dispatch (UAT finding).
     autonomy_snapshot: dict[str, Any] | None = None
     try:
-        from scripts.collaboration.autonomy_ladder import AutonomyLadder
+        from scripts.collaboration.autonomy_ladder import AutonomyLadder, default_config_path
 
-        autonomy_snapshot = AutonomyLadder().doctor_snapshot()
+        autonomy_snapshot = AutonomyLadder(config_path=default_config_path()).doctor_snapshot()
     except Exception:
         autonomy_snapshot = None
 

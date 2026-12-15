@@ -178,6 +178,7 @@ class MultiAgentDispatcher(
         autonomy_fuse_enabled: bool = True,
         autonomy_fuse_threshold: int = 3,
         autonomy_machine_path: str | Path | None = None,
+        autonomy_config_path: str | Path | None = None,
         **kwargs: Any,
     ) -> None:
         """Initialize the Multi-Agent Dispatcher with feature flags and components."""
@@ -211,6 +212,7 @@ class MultiAgentDispatcher(
                 from .autonomy_ladder import AutonomyLadder
 
                 self._autonomy_ladder = AutonomyLadder(
+                    config_path=autonomy_config_path,
                     machine_path=autonomy_machine_path,
                     fuse_enabled=autonomy_fuse_enabled,
                     fuse_threshold=autonomy_fuse_threshold,

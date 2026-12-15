@@ -44,6 +44,41 @@ def test_dispatcher_on_creates_ladder(machine_path: Path) -> None:
         disp.shutdown()
 
 
+def test_dispatcher_loads_hand_face_from_config_path(tmp_path: Path) -> None:
+    """Release-batch wiring (D12): hand-face entries load via autonomy_config_path."""
+    cfg = tmp_path / ".devsquad.yaml"
+    cfg.write_text(
+        "autonomy:\n"
+        "  fuse:\n"
+        "    enabled: true\n"
+        "    threshold: 5\n"
+        "  allowlist:\n"
+        "    - id: AL-HAND\n"
+        "      action_type: file_create\n"
+        "      pattern: 'reports/*.md'\n"
+        "      granted_by: hand-edit\n"
+    )
+    disp = MultiAgentDispatcher(
+        enable_warmup=False,
+        enable_autonomy=True,
+        autonomy_config_path=str(cfg),
+        autonomy_machine_path=str(tmp_path / "al.json"),
+        autonomy_fuse_enabled=True,
+        autonomy_fuse_threshold=5,  # CLI wiring passes fuse settings from AutonomyConfig
+    )
+    try:
+        ladder = disp._autonomy_ladder
+        assert ladder is not None
+        ids = [e.id for e in ladder.entries()]
+        assert "AL-HAND" in ids
+        assert "reports/*.md" in ladder.effective_patterns()
+        snap = ladder.doctor_snapshot()
+        assert snap["hand_path"] == str(cfg)
+        assert snap["fuse"]["threshold"] == 5
+    finally:
+        disp.shutdown()
+
+
 def test_dispatch_pipeline_produces_provenance_records(machine_path: Path) -> None:
     """Real dispatch run: approval records carry D8 provenance fields."""
     disp = MultiAgentDispatcher(

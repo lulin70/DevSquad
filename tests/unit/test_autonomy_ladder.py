@@ -595,3 +595,40 @@ class TestVisibilityAndPlumbing:
         assert "gen/*.py" in section
         assert "[machine/user-escalation @" in section
         assert "Fuse:       ok" in section
+
+
+class TestCliDispatchWiring:
+    """Release-batch wiring: CLI dispatch reads autonomy config (D12)."""
+
+    def test_build_kwargs_wire_autonomy(self, tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+        import argparse
+
+        from scripts.cli_dispatch import _build_dispatch_kwargs
+        from scripts.collaboration.config_manager import ConfigManager
+
+        cfg = tmp_path / ".devsquad.yaml"
+        cfg.write_text("autonomy:\n  fuse:\n    enabled: false\n    threshold: 7\n")
+        monkeypatch.chdir(tmp_path)
+        # Force a fresh singleton in this test's cwd (monkeypatch restores
+        # the previous class attribute afterwards).
+        monkeypatch.setattr(ConfigManager, "_instance", None, raising=False)
+        args = argparse.Namespace(
+            persist_dir=None,
+            no_warmup=True,
+            no_compression=True,
+            skip_permission=False,
+            no_memory=True,
+            no_skillify=True,
+            stream=False,
+            lang="auto",
+            permission_level=None,
+            backend="mock",
+            base_url=None,
+            model=None,
+        )
+        kwargs, err = _build_dispatch_kwargs(args)
+        assert err is None
+        assert kwargs["enable_autonomy"] is True
+        assert kwargs["autonomy_config_path"] == cfg
+        assert kwargs["autonomy_fuse_enabled"] is False
+        assert kwargs["autonomy_fuse_threshold"] == 7

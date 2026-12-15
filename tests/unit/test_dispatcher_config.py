@@ -44,11 +44,12 @@ class TestFieldCoverage:
     """Every ``__init__`` parameter must have a corresponding dataclass field."""
 
     def test_init_param_count_is_48(self) -> None:
-        """Sanity check: __init__ has 56 explicit parameters
+        """Sanity check: __init__ has 57 explicit parameters
         (43 in V4.5.2 + 5 V4.5.4 P12.3 + 3 V4.9.0 P2-W4 feature gate
-        + 1 V4.9.0 P2-W3 registration gate + 4 V4.11.0 W1 autonomy ladder)."""
+        + 1 V4.9.0 P2-W3 registration gate + 4 V4.11.0 W1 autonomy ladder
+        + 1 V4.11.0 W1 release batch: autonomy_config_path)."""
         params = _init_params()
-        assert len(params) == 56, (
+        assert len(params) == 57, (
             f"Expected 56 explicit params, got {len(params)}; if __init__ signature changed, update DispatcherConfig."
         )
 
@@ -367,12 +368,12 @@ class TestReprAndHelpers:
         assert "extra" not in repr_str
 
     def test_field_names_count_is_48(self) -> None:
-        """Sanity: ``field_names()`` returns exactly 56 names (matches __init__).
+        """Sanity: ``field_names()`` returns exactly 57 names (matches __init__).
 
-        52 through V4.10.0; +4 in V4.11.0 W1 (enable_autonomy, autonomy_fuse_enabled,
-        autonomy_fuse_threshold, autonomy_machine_path).
+        52 through V4.10.0; +5 in V4.11.0 W1 (enable_autonomy, autonomy_fuse_enabled,
+        autonomy_fuse_threshold, autonomy_machine_path, autonomy_config_path).
         """
-        assert len(DispatcherConfig.field_names()) == 56
+        assert len(DispatcherConfig.field_names()) == 57
 
     def test_field_names_excludes_extra(self) -> None:
         assert "extra" not in DispatcherConfig.field_names()
