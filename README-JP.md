@@ -3,14 +3,14 @@
 <p align="center">
   <strong>🎯 「単一のAIアシスタント」を「マルチロールAI専門チーム」にアップグレード</strong>
   <br>
-  <em>7ロール · 12フェーズ · 10,656テスト<br>V4.10.0 — <a href="#-リリース履歴">リリース履歴</a> を参照</em>
+  <em>7ロール · 12フェーズ · 10,658テスト<br>V4.11.0 — <a href="#-リリース履歴">リリース履歴</a> を参照</em>
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green" />
   <img alt="Test quality" src="https://img.shields.io/badge/Test%20quality-0%20MAJOR-brightgreen" />
-  <img alt="Version" src="https://img.shields.io/badge/V4.10.0-success" />
+  <img alt="Version" src="https://img.shields.io/badge/V4.11.0-success" />
   <img alt="CI" src="https://img.shields.io/badge/CI-GitHub_Actions-blue?logo=githubactions" />
   <img alt="Quality" src="https://img.shields.io/badge/Code%20Quality-4.3%2F5%20%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%86-blue" />
   <img alt="Security" src="https://img.shields.io/badge/Security-5%2F5%20%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-success" />
@@ -121,7 +121,7 @@ devsquad dispatch -t "Design user authentication system"
 ```bash
 # バージョンを確認
 devsquad --version
-# Expected: DevSquad 4.10.0
+# Expected: DevSquad 4.11.0
 
 # テストを実行
 pytest tests/ -v --tb=short
@@ -544,7 +544,7 @@ CLI View Layer (6 commands)          Core Engine (12 phases)
 
 ### クイックスモークテスト（< 30秒）
 ```bash
-python3 scripts/cli.py --version       # Expected: DevSquad 4.10.0
+python3 scripts/cli.py --version       # Expected: DevSquad 4.11.0
 python3 scripts/cli.py status          # Expected: System ready
 python3 scripts/cli.py roles           # Expected: 7 core roles listed
 ```
@@ -687,4 +687,4 @@ python3 -m pytest tests/ -q --tb=line
 
 ---
 
-*最終更新: 2026-11-08 | バージョン: V4.10.0 — 変更履歴は [リリース履歴](#-リリース履歴) を参照。*
+*最終更新: 2026-12-15 | バージョン: V4.11.0 — 変更履歴は [リリース履歴](#-リリース履歴) を参照。*

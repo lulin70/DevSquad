@@ -1,13 +1,18 @@
 ---
 name: devsquad
 slug: devsquad
-version: 4.10.0
+version: 4.11.0
 description: |
-  DevSquad V4.10.0 — Multi-Role AI Orchestration Skill.
+  DevSquad V4.11.0 — Multi-Role AI Orchestration Skill.
   Not a single-capability tool: coordinates 7 available roles + 8 atomic sub-skills
   (dispatch/intent/review/security/test/retrospective/prototype/teach).
   One task → task-matched multi-role collaboration → consensus conclusion.
   
+  V4.11.0 Key Feature: Autonomy Ladder — earned autonomy for the approval chain
+  (one-shot approval → session rule → persistent dual-source allowlist), L3-AUTO
+  reviewer reasoning + same-reason session fuse, non-degradable hard floor
+  (C25), and approval-provenance audit fields. Default off / inert when empty.
+
   V4.10.0 Key Feature: ImplementationCompletenessGate (S1 Gate) prevents AI implementation shortcuts
   by detecting mocks in production code, missing design elements, incomplete tests, unprotected I/O,
   and missing security features. Progressive rollout: Shadow (Day 0-6) → Soft (Day 7-13) → Full (Day 14+).
@@ -18,7 +23,7 @@ description: |
   📚 Full version history → docs/reference/VERSION_HISTORY.md
 ---
 
-# DevSquad V4.10.0 — Multi-Role AI Task Orchestrator
+# DevSquad V4.11.0 — Multi-Role AI Task Orchestrator
 
 ## 🎯 Quick Understanding (3 Seconds)
 

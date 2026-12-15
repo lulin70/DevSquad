@@ -3,14 +3,14 @@
 <p align="center">
   <strong>🎯 把「单个 AI 助手」升级成「多角色 AI 专业团队」</strong>
   <br>
-  <em>7 个角色 · 12 个阶段 · 10,656 项测试<br>V4.10.0 — 详见 <a href="#-版本历史">版本历史</a></em>
+  <em>7 个角色 · 12 个阶段 · 10,658 项测试<br>V4.11.0 — 详见 <a href="#-版本历史">版本历史</a></em>
 </p>
 
 <p align="center">
   <img alt="Python" src="https://img.shields.io/badge/Python-3.10+-blue?logo=python&logoColor=white" />
   <img alt="License" src="https://img.shields.io/badge/License-MIT-green" />
   <img alt="Test quality" src="https://img.shields.io/badge/Test%20quality-0%20MAJOR-brightgreen" />
-  <img alt="Version" src="https://img.shields.io/badge/V4.10.0-success" />
+  <img alt="Version" src="https://img.shields.io/badge/V4.11.0-success" />
   <img alt="CI" src="https://img.shields.io/badge/CI-GitHub_Actions-blue?logo=githubactions" />
   <img alt="Quality" src="https://img.shields.io/badge/Code%20Quality-4.3%2F5%20%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%86-blue" />
   <img alt="Security" src="https://img.shields.io/badge/Security-5%2F5%20%E2%98%85%E2%98%85%E2%98%85%E2%98%85%E2%98%85-success" />
@@ -121,7 +121,7 @@ devsquad dispatch -t "设计用户认证系统"
 ```bash
 # 检查版本
 devsquad --version
-# 预期: DevSquad 4.10.0
+# 预期: DevSquad 4.11.0
 
 # 运行测试
 pytest tests/ -v --tb=short
@@ -544,7 +544,7 @@ CLI 视图层 (6 命令)             核心引擎 (12 阶段)
 
 ### 快速冒烟测试（< 30 秒）
 ```bash
-python3 scripts/cli.py --version       # 预期: DevSquad 4.10.0
+python3 scripts/cli.py --version       # 预期: DevSquad 4.11.0
 python3 scripts/cli.py status          # 预期: System ready
 python3 scripts/cli.py roles           # 预期: 列出 7 个核心角色
 ```
@@ -687,4 +687,4 @@ python3 -m pytest tests/ -q --tb=line
 
 ---
 
-*最后更新：2026-11-08 | 版本：V4.10.0 — 完整变更见 [版本历史](#-版本历史)。*
+*最后更新：2026-12-15 | 版本：V4.11.0 — 完整变更见 [版本历史](#-版本历史)。*

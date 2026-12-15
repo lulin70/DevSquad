@@ -12,7 +12,7 @@ This document records all significant changes to DevSquad.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased] - W1 in progress (will become 4.11.0 at release)
+## [4.11.0] - 2026-12-15
 
 ### Added
 
