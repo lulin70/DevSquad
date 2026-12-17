@@ -12,6 +12,12 @@ This document records all significant changes to DevSquad.
 Format follows [Keep a Changelog](https://keepachangelog.com/en/1.0.0/),
 versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
+## [Unreleased]
+
+### Changed
+
+- **Toolchain (2026-12-17)**: ruff aligned to 0.17.6 → 0.17.7 across four surfaces — `requirements-dev.txt` + `pyproject.toml` via Dependabot PR #101 (12/14 checks green; 2 SKIPPED are release-tag-only perf jobs), then `requirements-dev.lock` + `.pre-commit-config.yaml` rev in the lockstep follow-up (ruff is a zero-dependency wheel, so the single-pin lock edit stays resolver-consistent). Local full-repo verification with 0.17.7 before merge: `ruff check .` clean, `ruff format --check .` 1245 files unchanged.
+
 ## [4.11.0] - 2026-12-15
 
 ### Added
