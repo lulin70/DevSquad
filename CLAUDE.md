@@ -272,6 +272,7 @@ These guidelines are **always active** regardless of configuration loading statu
 - ✅ **Specification-based testing**: Tests based on requirements (PRD), NOT implementation details
 - ✅ **Error coverage minimum**: Test error cases must cover ≥15% of total test cases
 - ❌ **FORBIDDEN**: Testing only happy path or implementation-specific behaviors
+- ❌ **FORBIDDEN**: Getting a pass by weakening acceptance criteria, drafting always-passing verify commands, or adding waivers after anchoring — name the open item and why it cannot be verified instead (Iron Rule 2b, V4.11.1)
 
 ### 🔒 Security Behavior Guidelines
 

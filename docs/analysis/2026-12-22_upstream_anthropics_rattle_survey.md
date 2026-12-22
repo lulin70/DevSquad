@@ -88,7 +88,49 @@ Rattle 的 `CLAUDE.md` 内容仅一行 `@AGENTS.md`——权威内容单源 AGEN
 
 ## 5. 裁定记录
 
-- 2026-12-22：本调查产出。**全部建议待用户裁定**：
-  - 建议立项：① TRUST_MODEL 信任基文档（P2 文档批）；② 技能层反作弊纪律条款（P2，随任意 touching SKILL/SUB_SKILLS 的批次搭车，或注册为契约 C26）。
-  - 低成本候选：③ 技能渐进披露体检（P3）；④ CLAUDE.md 单行间接（暂缓，待 TRAE 解析行为实测）。
-  - 不立项：语言/证明层、Bazel、x86-model、直接集成。
+- 2026-12-22：本调查产出。全部建议提交用户裁定。
+- 2026-12-22：**用户裁定（原文要点）**："2 和 3 我认可；4 不立项也可；1 的话，是给用户看而不是给机器看的？做项目 review 或者代码走读的时候有没有用？"
+  - ② 技能层反作弊纪律条款 → **立项，已执行**（见 §5.1）。
+  - ③ 技能渐进披露 token 体检 → **立项，已执行**（见 §5.2）。
+  - ④ CLAUDE.md 单行间接 → **不立项**（TRAE `@import` 解析行为未实测，收益不确定）。
+  - ① TRUST_MODEL 信任基文档 → **修正形态后报价待裁定**（见 §5.3）。对用户反问的回答：是给人看的，不是给机器看的；消费点是项目 review / 代码走读时的信任边界陈述，以及 dogfooding 季报（V4.8.0 机制）的固定章节。机器消费面仅限 drift gate 的存在性检查，与 C26 相同。
+
+### 5.1 ② 执行留痕（V4.11.1 文档批）
+
+- `docs/reference/SUB_SKILLS.md`：Iron Rule 2 之后新增 **Iron Rule 2b — Never Weaken the Bar**（❌ 放宽验收 / 恒真 verify 命令 / 锚定后加 `waive_reason` / 改判 environment_blocked；✅ 点名 open item + 原因、锚定前 waive、缺陷立案）。
+- `CLAUDE.md`：Self-Verification Trap Avoidance 新增 FORBIDDEN 行。
+- `docs/reference/DETERMINISTIC_CONTRACT.md`：新增 **C26 `verification.acceptance_not_weakened`**（索引行 + 章节正文，`shipped in V4.11.1`）。
+- `scripts/check_skill_contract.py`：注册 C26（25 → 26 clauses）。
+- 门禁：`check_skill_contract.py` 26 clauses PASS；`tests/unit/test_check_skill_contract.py` 30 passed；版本一致性 83 checks PASS；ruff check/format PASS。
+- 机械层边界（诚实定位）：C26 是 authoring-side 纪律，机械检查只能约束漂移存在性，不能证明行为——这正是它要修的洞（起草期作弊无法被执行期 SHA256 锚定覆盖）。
+
+### 5.2 ③ 渐进披露 token 体检数据（2026-12-22 实测）
+
+估算口径：chars ÷ 4（英文为主文本的粗估，±20%）。分层 = 消费时机。
+
+| 文件 | 行数 | 字节 | 估算 token | 层 |
+|---|---|---|---|---|
+| SKILL.md（主入口） | 491 | 27,333 | ~6.8k | 技能激活时常驻 |
+| CLAUDE.md | 383 | 30,729 | ~7.7k | 工作区每会话常驻 |
+| docs/reference/SUB_SKILLS.md | 544 | 25,644 | ~6.3k | 按需读取 |
+| docs/reference/MODULE_REFERENCE.md | 430 | 40,721 | ~10.2k | 按需读取 |
+| GUIDE.md | 1,612 | 66,840 | ~16.7k | 按需读取 |
+| docs/reference/VERSION_HISTORY.md | 105 | 96,699 | ~24.2k | 按需读取 |
+| docs/reference/DEFECT_LEDGER.md | 135 | 6,534 | ~1.6k | 按需读取 |
+| skills/*/skill-manifest.yaml（8 个） | 770 | 28,112 | ~7.0k | 子技能调用时按个读取（均 0.8–11KB） |
+
+结论：
+- **无必须瘦身项**。主 SKILL.md 491 行贴着 500 行技能惯例上限，但内容为入口职责（对比表 / 生命周期 SSOT / 诚实披露），按需层文档（GUIDE / VERSION_HISTORY）虽大但只在显式读取时计入。
+- 常驻成本 ≈ 14.5k token（CLAUDE.md + SKILL.md），每次 dispatch 的增量取决于引用的子技能 manifest（单个 ≤11KB）。
+- 风险点一项：VERSION_HISTORY.md 单行超长（105 行 96KB），若被整体读入是最大的按需开销，但属审计用途，不改。
+
+### 5.3 ① 报价（待用户裁定）
+
+基于 §5.2 数据：新增一份按需层文档 **零常驻成本**（只在 review / 走读 / 季报时读取）。
+
+- 形态：`docs/reference/TRUST_MODEL.md`，约 150–250 行（~4–6k token，按需层）；章节骨架沿用 rattle THREAT_MODEL（What a dispatch verdict guarantees / What is trusted / Known holes / Testing），内容从现有三处诚实披露聚合改写，不新增事实。
+- 机械面：`check_skill_contract.py` 加 1 个存在性检查（防文档被静默删除），不注册为契约条款（它是给人看的信任边界，不是机器契约）。
+- 消费点：项目 review / 代码走读时作信任边界陈述引用；dogfooding 季报固定章节链接。
+- 维护成本：随 touching docs 的批次维护（与契约文档同纪律）。
+
+结论：成本 = 1 份聚合文档 + 1 条 gate 检查 + 批次维护纪律；无运行时风险。**等用户裁定后随下一批次落地。**

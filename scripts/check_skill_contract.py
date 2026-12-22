@@ -267,6 +267,17 @@ CONTRACT_CLAUSES: tuple[Clause, ...] = (
         ),
         "shipped in V4.11.0 W1",
     ),
+    Clause(
+        "verification.acceptance_not_weakened",
+        (
+            "never manufactures a pass",
+            "always-passing",
+            "waive_reason",
+            "Iron Rule 2b",
+            "SHA256",
+        ),
+        "shipped in V4.11.1",
+    ),
 )
 
 # R9 split: SKILL.md carries only what a caller must know before choosing a mode.

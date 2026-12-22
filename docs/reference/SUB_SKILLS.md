@@ -276,6 +276,25 @@ Change Request(pm/user) → Impact Analysis(arch+sec+test) → Change Review(all
 | Status-code-only assertion | MAJOR | Only checking `status_code` without verifying side-effects (DB write, state change, output) — Lesson: "接口 200" ≠ "功能可用" |
 | `@lru_cache` without refresh | MAJOR | Config class using `@lru_cache` but no cache invalidation/refresh mechanism — Lesson: stale config causes silent bugs |
 
+### Iron Rule 2b: Never Weaken the Bar — A Pass Obtained by Loosening Acceptance Is Cheating (V4.11.1)
+
+When an acceptance item, verify command, or spec cannot be met, the **authoring side** must not manufacture a pass:
+
+```
+❌ CHEATING: loosen or rewrite an acceptance item so it trivially passes
+   # Draft an always-passing verify command: "python -c \"exit 0\""
+   # Add a waive_reason AFTER the checklist was SHA256-anchored
+   # Reclassify a product failure as environment_blocked to dodge filing
+
+✅ CORRECT: name the open item and why it cannot be verified, then file the gap
+   # 1. Defect ledger signal (mandatory-signal mapping) for real failures
+   # 2. waive_reason inside the authored artifact BEFORE anchoring (a design
+   #    decision, never a runtime escape hatch)
+   # 3. Honest open-goal disclosure when proof/verification is incomplete
+```
+
+Mechanical backstops cover what they can (feature-gate SHA256 anchoring fails post-anchor edits; C19 attribution is fail-closed; the defect ledger forces filing) — but the gates cannot see the drafting moment itself. **This rule binds the author: never manufacture a pass at authoring time; an honest open item is always the correct output.** (Norm absorbed from upstream anthropics/rattle skill discipline; see `docs/analysis/2026-12-22_upstream_anthropics_rattle_survey.md` §3.2.)
+
 ### Iron Rule 3: Dimension Completeness — Never Only Test Happy Path
 
 Every module's test suite **must** cover these dimensions:

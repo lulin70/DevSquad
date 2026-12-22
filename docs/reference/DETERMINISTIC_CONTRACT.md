@@ -67,6 +67,7 @@ the same defect as a documented feature that never ran (PRD F4).
 | C23 | `lifecycle.document_scan` | Deterministic read-only document scanning for explicitly supplied files; no SU/SFD | shipped in V4.7.0 W1 |
 | C24 | `lifecycle.remediation_proposal` | Approval-gated remediation proposals with explicit approval, verified patch application, and no auto-fix | shipped in V4.7.0 W1 |
 | C25 | `autonomy.hard_floor_nondegradable` | Autonomy ladder: human-gate action types are never grantable through any autonomy surface | shipped in V4.11.0 W1 |
+| C26 | `verification.acceptance_not_weakened` | Authoring-side anti-cheating: acceptance criteria are never weakened to manufacture a pass | shipped in V4.11.1 |
 
 ---
 
@@ -506,6 +507,29 @@ field (`auto` / `user` / `denied`) plus reviewer reasoning.
 **Proven by** the V4.11.0 W1 autonomy ladder test suite (hard-floor rejection at
 load and grant time, human-gate PROMPT under allowlist hit, fuse trip/reset,
 dual-source merge precedence, CAS conflict retry).
+
+### C26 `verification.acceptance_not_weakened`
+
+**Rule.** C25 and the feature-gate SHA256 anchoring mechanically protect the
+execution phase; they cannot protect the authoring phase. An AI that drafts the
+verify command itself can manufacture a pass: it may write an always-passing
+verify command (for example `true`, or an assertion with no target), weaken the
+acceptance criteria until they are trivially satisfied, or append a
+`waive_reason` after the checklist is anchored. None of these outputs counts as
+verification. DevSquad therefore never manufactures a pass: when an acceptance
+item cannot be honestly verified, the author names the open item and states why
+verification is impossible (environment_blocked with evidence, or a registered
+defect), instead of loosening the bar. Waivers are decided before anchoring, by
+a human, and never added afterwards. This is the authoring-side binding of
+SUB_SKILLS.md Iron Rule 2b and the CLAUDE.md FORBIDDEN line; it complements
+Iron Rule 2 (never modify assertions to pass), which covers the same cheat on
+the test code face.
+
+**Proven by** contract drift-gate presence (this clause), feature-gate SHA256
+anchoring tests (waivers cannot be injected after anchoring), and the C19
+attribution suite (environment_blocked requires evidence, and reclassification
+is audited). This clause is authoring discipline: the mechanical checks bound
+its escape surface, and human review closes the rest.
 
 ---
 
