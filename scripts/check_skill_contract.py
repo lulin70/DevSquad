@@ -63,6 +63,7 @@ LIFECYCLE_PRODUCERS = "scripts/collaboration/lifecycle_finding_producers.py"
 LIFECYCLE_SCANNER = "scripts/collaboration/document_scanner.py"
 LIFECYCLE_REMEDIATION = "scripts/collaboration/remediation.py"
 LIFECYCLE_EVIDENCE = "scripts/collaboration/lifecycle_evidence.py"
+TRUST_MODEL_DOC = "docs/reference/TRUST_MODEL.md"
 
 # A wave token such as ``W1-3`` must appear in the PRD as a standalone token,
 # not as a prefix of a longer identifier.
@@ -353,6 +354,28 @@ def check_commitment(commitment: Commitment, skill_text: str) -> list[str]:
     ]
 
 
+def check_trust_model(trust_text: str) -> list[str]:
+    """Presence-only check on the human-readable trust boundary document.
+
+    The trust model is authoring-side prose (not a machine clause), so the gate
+    only proves the document exists with its skeleton intact and still names the
+    contract, the Iron Rules, and the authoring hole. Behavioural truth lives in
+    the clause documents themselves.
+    """
+    problems: list[str] = []
+    for phrase in (
+        "What a dispatch verdict guarantees",
+        "What is trusted (the machine)",
+        "Known holes",
+        "Authoring-phase acceptance cannot be mechanically proven",
+        "DETERMINISTIC_CONTRACT.md",
+        "Iron Rule 2b",
+    ):
+        if phrase not in trust_text:
+            problems.append(f"[trust.model] section or cross-reference {phrase!r} is missing from {TRUST_MODEL_DOC}")
+    return problems
+
+
 def check_lifecycle_break_vuln_implementation(
     model_text: str, mapping_text: str, protocol_text: str, producer_text: str
 ) -> list[str]:
@@ -459,12 +482,14 @@ def run(root: Path) -> list[str]:
     lifecycle_scanner_text = _read(root, LIFECYCLE_SCANNER)
     lifecycle_remediation_text = _read(root, LIFECYCLE_REMEDIATION)
     lifecycle_evidence_text = _read(root, LIFECYCLE_EVIDENCE)
+    trust_model_text = _read(root, TRUST_MODEL_DOC)
 
     problems: list[str] = []
     for clause in CONTRACT_CLAUSES:
         problems.extend(check_clause(clause, contract_text, prd_text))
     for commitment in SKILL_COMMITMENTS:
         problems.extend(check_commitment(commitment, skill_text))
+    problems.extend(check_trust_model(trust_model_text))
 
     if "BV_CATEGORIES" not in taxonomy_text or "_RULE_TABLE" not in taxonomy_text:
         problems.append(

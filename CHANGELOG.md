@@ -14,6 +14,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Added
+
+- **Trust model document, docs/reference/TRUST_MODEL.md (2026-12-22, user-approved from the anthropics/rattle survey §3.1/§5.3)**: one human-readable trust boundary for project review / code walkthroughs / the dogfooding quarterly report — what a dispatch verdict guarantees (C9/C10 exit honesty, C19 failure attribution, feature-gate SHA256 anchoring, C25 hard floor), what is trusted rather than verified (host-LLM role outputs, checklist authors, CI pins, PyPI supply chain, hand-edited `.devsquad.yaml`, TRAE cache layers), and the known holes (reviewer judgment ≠ guarantee, `--dry-run` no bundles, allowlist CAS microsecond TOCTOU window, self-satisfying counter residue, authoring-phase acceptance not mechanically provable). Content is aggregated from existing disclosures — no new facts. `scripts/check_skill_contract.py` gains a presence-only `check_trust_model` (skeleton + cross-references; missing file exits 2 fail-closed) with test coverage (31 tests).
+
 ### Changed
 
 - **Authoring-side anti-cheating clause, C26 (2026-12-22, absorbed from the anthropics/rattle survey §3.2, `docs/analysis/2026-12-22_upstream_anthropics_rattle_survey.md`)**: feature-gate SHA256 anchoring mechanically protects the execution phase but not the authoring phase — an AI drafting its own verify command can manufacture a pass with an always-passing command, weakened acceptance criteria, or a `waive_reason` appended after anchoring. New Iron Rule 2b in `docs/reference/SUB_SKILLS.md` ("Never Weaken the Bar"), a FORBIDDEN line in `CLAUDE.md`, and contract clause C26 `verification.acceptance_not_weakened` registered in `scripts/check_skill_contract.py` (25 → 26 clauses, Effective `shipped in V4.11.1`). Gates: contract checker 26 clauses PASS, unit suite 30 passed, version consistency 83 checks PASS, ruff clean.

@@ -134,3 +134,10 @@ Rattle 的 `CLAUDE.md` 内容仅一行 `@AGENTS.md`——权威内容单源 AGEN
 - 维护成本：随 touching docs 的批次维护（与契约文档同纪律）。
 
 结论：成本 = 1 份聚合文档 + 1 条 gate 检查 + 批次维护纪律；无运行时风险。**等用户裁定后随下一批次落地。**
+
+### 5.4 ① 执行留痕（同批落地，用户裁定"可以"）
+
+- 新建 `docs/reference/TRUST_MODEL.md`（~150 行，EN-only）：rattle THREAT_MODEL 骨架（What a dispatch verdict guarantees / What is trusted (the machine) / Known holes / Testing / Change discipline），内容从 SKILL.md 诚实披露、DETERMINISTIC_CONTRACT C1-C26、SUB_SKILLS Iron Rules、V4.5.20/V4.9.0/V4.11.0 已披露限制聚合改写，无新增事实。
+- `scripts/check_skill_contract.py`：新增 `check_trust_model` 存在性检查（6 个骨架短语/交叉引用，缺文件走 exit 2 fail-closed）；测试新增 test_11f（骨架掏空被报告）与 `_DOC_RELATIVE_PATHS` 注册（30 → 31 tests）。
+- 未动 SKILL.md / skill-manifest.yaml（TRAE 缓存无需同步）：TRUST_MODEL 面向 review/走读读者，入口靠契约文档与本文档交叉引用，不占技能激活常驻 token。
+- 门禁：contract gate 26 clauses + trust-model 检查 PASS；31 unit tests；版本一致性、ruff 全绿。

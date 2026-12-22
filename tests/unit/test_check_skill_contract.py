@@ -69,6 +69,7 @@ _DOC_RELATIVE_PATHS = (
     csc.LIFECYCLE_SCANNER,
     csc.LIFECYCLE_REMEDIATION,
     csc.LIFECYCLE_EVIDENCE,
+    csc.TRUST_MODEL_DOC,
 )
 
 
@@ -256,6 +257,12 @@ class T3_DriftDetection(unittest.TestCase):
         self.root.replace(csc.LIFECYCLE_PRODUCERS, "PHASE_PRODUCERS", "removed_registry")
         problems = run(self.root.path)
         self.assertTrue(any("[lifecycle.phase_finding_producers]" in problem for problem in problems))
+
+    def test_11f_removed_trust_model_skeleton_is_reported(self) -> None:
+        """Verify: gutting the trust-model skeleton fails the presence gate."""
+        self.root.replace(csc.TRUST_MODEL_DOC, "## Known holes", "## Removed")
+        problems = run(self.root.path)
+        self.assertTrue(any("[trust.model] section" in problem for problem in problems))
 
 
 class T4_SkillCommitments(unittest.TestCase):
