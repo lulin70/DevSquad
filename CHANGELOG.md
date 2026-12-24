@@ -14,6 +14,10 @@ versioning follows [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
 ## [Unreleased]
 
+### Fixed
+
+- **Dependabot labels never existed — recurrence guard added (2026-12-24, found on PRs #102/#103)**: `dependabot.yml` declares `ci`/`dependencies`/`python`/`review-required` (+`docker`/`security-review`), but Dependabot only applies labels that already exist in the repository and never creates them — the repo had only the nine GitHub defaults, so every Dependabot PR shipped fully green and zero-label (root cause of the recurring "labels missing" symptom; earlier PRs were relabeled by hand). Fix: the six labels created in the repo, `#102`/`#103` relabeled (`dependencies`,`ci` / `dependencies`,`python`,`review-required`), and a new recurrence guard `scripts/check_dependabot_labels.py` wired into the CI `lint` job (parses `dependabot.yml`, verifies every declared label against the GitHub label list, fails the job on a missing label; 5 unit tests for parsing/comparison).
+
 ### Added
 
 - **Trust model document, docs/reference/TRUST_MODEL.md (2026-12-22, user-approved from the anthropics/rattle survey §3.1/§5.3)**: one human-readable trust boundary for project review / code walkthroughs / the dogfooding quarterly report — what a dispatch verdict guarantees (C9/C10 exit honesty, C19 failure attribution, feature-gate SHA256 anchoring, C25 hard floor), what is trusted rather than verified (host-LLM role outputs, checklist authors, CI pins, PyPI supply chain, hand-edited `.devsquad.yaml`, TRAE cache layers), and the known holes (reviewer judgment ≠ guarantee, `--dry-run` no bundles, allowlist CAS microsecond TOCTOU window, self-satisfying counter residue, authoring-phase acceptance not mechanically provable). Content is aggregated from existing disclosures — no new facts. `scripts/check_skill_contract.py` gains a presence-only `check_trust_model` (skeleton + cross-references; missing file exits 2 fail-closed) with test coverage (31 tests).

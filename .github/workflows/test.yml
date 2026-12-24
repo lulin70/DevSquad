@@ -409,6 +409,14 @@ jobs:
           pip install .
           # V4.6.1: pin mcp<2 to keep the FastMCP 1.x API (see test job above).
           pip install fastapi uvicorn pydantic streamlit "mcp<2" prometheus-client psutil slack-sdk openai anthropic httpx2
+      - name: Dependabot labels exist (recurrence guard, 2026-12-24)
+        # Dependabot only applies labels that already exist in the repo — it
+        # never creates them. PRs #102/#103 shipped fully green and zero-label
+        # because none of the six labels declared in dependabot.yml existed.
+        # This step fails the lint job when a declared label is missing.
+        run: python scripts/check_dependabot_labels.py
+        env:
+          GH_TOKEN: ${{ github.token }}
       - name: Lint
         run: ruff check . --ignore=E501
       - name: Format check (ruff format, blocking since V4.5.20)
