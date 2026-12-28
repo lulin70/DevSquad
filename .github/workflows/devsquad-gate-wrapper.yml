@@ -48,7 +48,7 @@ on:
 
 jobs:
   devsquad-gate:
-    uses: lulin70/DevSquad/.github/workflows/devsquad-gate.yml@v4.10.0
+    uses: lulin70/DevSquad/.github/workflows/devsquad-gate.yml@v4.11.0
     with:
       exclude: "tests/**,docs/e2e_evidence/**"
     permissions:
